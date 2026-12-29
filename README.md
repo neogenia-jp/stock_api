@@ -25,6 +25,13 @@ bin/rails batch:quotations:load[202009]
 bin/rails batch:quotations:load[202008]
 ```
 
+過去分をまとめて取り込む場合（省略時は 202001 〜 先月。取込済みの月はスキップ）:
+
+```sh
+bin/rails batch:quotations:load_range
+bin/rails 'batch:quotations:load_range[202001,202012]'
+```
+
 データ取り込みが完了したら、ブラウザで以下のURLにアクセスしてみて下さい。
 `https://${docker_host}/inheritance?date=20201024&codes=1301`
 

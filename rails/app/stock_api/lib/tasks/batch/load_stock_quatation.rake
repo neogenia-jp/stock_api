@@ -1,4 +1,5 @@
 require 'tasks/batch/batch_helper'
+require 'tasks/batch/quotation_range_loader'
 
 namespace :batch do
   namespace :quotations do
@@ -69,6 +70,19 @@ namespace :batch do
         logger.info 'finish successful'
       end
     end
+
+    desc '期間内の未取込の月間相場情報をまとめてロードします[from,to] (yyyymm。省略時は 202001 〜 先月)'
+    batch_task :load_range, %i/from to/ do |task, args|
+      from = args['from'].presence || '202001'
+      to = args['to'].presence || Date.today.prev_month.strftime('%Y%m')
+      [from, to].each do |yyyymm|
+        raise "Invalid date format. expected format is 'yyyymm', but actual: '#{yyyymm}'" unless yyyymm.match /\A\d{6}\z/
+      end
+
+      loader = QuotationRangeLoader.new("#{from}01".to_date, "#{to}01".to_date, Rake::Task['batch:quotations:load'])
+      failed = loader.run
+      abort "failed months: #{failed.join(', ')}" if failed.any?
+      logger.info 'all months are loaded'
+    end
   end
 end
-
