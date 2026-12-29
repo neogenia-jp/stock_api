@@ -5,6 +5,8 @@ class ApplicationController < ActionController::Base
 
   # 例外ハンドラ
   rescue_from Exception,                      with: :render_500 unless Rails.env.development?
+  rescue_from ActionController::BadRequest,       with: :render_400
+  rescue_from ActionController::ParameterMissing, with: :render_400
   rescue_from AppValidationError,             with: :handle_validation_error
   rescue_from AppAjaxOnlyError,               with: :handle_ajax_only_error
   rescue_from AppNotFoundError,               with: :render_404 unless Rails.env.development?
@@ -18,6 +20,16 @@ class ApplicationController < ActionController::Base
 
   def handle_ajax_only_error
     render nothing: true, status: :service_unavailable
+  end
+
+  def render_400(e)
+    logger.info "Rendering 400 with exception: #{e.class}: #{e.message}"
+
+    if request.xhr? || params[:format] == :json
+      render json: { error: e.message }, status: 400
+    else
+      render plain: "400 Bad Request: #{e.message}", status: 400
+    end
   end
 
   def render_403(message)
