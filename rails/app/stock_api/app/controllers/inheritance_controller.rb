@@ -4,8 +4,8 @@ class InheritanceController < ApplicationController
   skip_forgery_protection  # CSRF検証を無効化
 
   def query
-    words = params[:codes].split(',').map{|code| Util::StringNormalizer.normalize code}
-    dt = params[:date].to_date
+    words = params.require(:codes).split(',').map{|code| Util::StringNormalizer.normalize code}
+    dt = _parse_date params.require(:date)
     dt0 = Date.new dt.year, dt.month, 1
     dt1 = dt0 - 1.month
     dt2 = dt0 - 2.month
@@ -26,6 +26,12 @@ class InheritanceController < ApplicationController
   end
 
   private
+
+  def _parse_date(str)
+    str.to_date
+  rescue ArgumentError
+    raise ActionController::BadRequest, "invalid date: #{str}"
+  end
 
   # 終値を取得する
   # @param codes [Array<String>] 証券コードの配列
